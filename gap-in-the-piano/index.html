@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The gap in the piano</title>
+<meta name="claude:search" content="An interactive listening page about musical tuning. Play twelve perfect fifths and hear them miss the starting note, slide a chord from pure to piano to wolf and hear it wobble, and steer an overtone singer's second note. Deep burgundy with ivory and brass, one large circle drawing. Also: Pythagorean comma, equal temperament, beats, overtone singing demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--felt:#5b0f22;--deep:#3a0815;--ivory:#fbf7ee;--brass:#f0bf5a;--soft:#e9c9cd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--felt);color:var(--ivory);font:17px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 clamp(32px,5vw,52px)/1.05 Gloock,Georgia,serif;margin:0 0 .4em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,42px)}p{margin:0 0 1em;max-width:62ch}
+section{padding:clamp(32px,5vw,68px) max(5vw,16px)}section>div{max-width:1140px;margin:auto}
+button{font:600 16px Karla,sans-serif;min-height:46px;padding:0 20px;border-radius:8px;border:1.5px solid var(--ivory);background:none;color:var(--ivory);cursor:pointer}
+button.go,button[aria-pressed=true]{background:var(--ivory);color:#2a0610}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;align-items:center}
+input[type=range]{width:100%;height:44px;accent-color:var(--brass);margin:0}
+.big{font:400 clamp(40px,7vw,68px)/1 Gloock,Georgia,serif;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>#ring{width:100%;max-width:540px;display:block;margin:auto}#say{min-height:3.1em}</style>
+<section><div class="two">
+<div>
+<h1>Twelve perfect steps, and you miss your own front door</h1>
+<p>Go up by a perfect fifth, twelve times. You should land on the note you started from. You overshoot by about a quarter of a semitone, and no piano tuner has ever been able to make that go away. (Here each note is brought back into one octave, so you hear some steps drop down. They are still the same notes.)</p>
+<div class="row"><button class="go" id="walk">Play the twelve steps</button><button id="gap">Hear just the gap</button><button id="stop">Stop</button></div>
+<p id="say" role="status">Turn the sound on. The drawing is to scale: the brass wedge is the real size of the miss.</p>
+</div>
+<svg id="ring" viewBox="0 0 540 540" role="img" aria-label="Twelve notes around a circle joined by steps of a fifth. The last step ends seven degrees past the start."></svg>
+</div></section>
+
+<style>#wob{background:var(--ivory);color:#2a0610}#wob button{border-color:#2a0610;color:#2a0610}#wob button[aria-pressed=true],#wob .go{background:#5b0f22;color:var(--ivory)}#env{width:100%;height:150px;display:block}#wob :focus-visible{outline-color:#5b0f22}.ends{display:flex;justify-content:space-between;font-size:15px}</style>
+<section id="wob"><div>
+<h2>Slide a chord out of tune and hear it wobble</h2>
+<p>Two notes, held together. When they agree exactly, the sound stands still. Move one a little and their overtones rub against each other. That wobble is in the air, and a microphone hears it too.</p>
+<div class="two">
+<div>
+<div class="row"><button class="go" id="hold">Hold the chord</button><button id="iv3" aria-pressed="true">Third</button><button id="iv5" aria-pressed="false">Fifth</button></div>
+<div class="row" id="presets"></div>
+<p id="wolf" hidden>The wolf was a side effect. Tuners squeezed eleven fifths a little to get sweet thirds, and the twelfth came out far too wide. So this is not the brass wedge above: left alone, the wedge makes the last fifth about 23 too narrow.</p>
+<label for="cents">Upper note: <b id="cv"></b></label>
+<input type="range" id="cents" min="-40" max="40" step="0.1" value="0">
+<div class="ends"><span>flat</span><span>pure</span><span>sharp</span></div>
+<div class="row" style="margin-top:18px"><button id="rich" aria-pressed="true">Rich tone</button><button id="plain" aria-pressed="false">Plain tone</button></div>
+</div>
+<div>
+<div class="big" id="bps"></div><p id="bword"></p>
+<svg id="env" role="img" aria-label="How the loudness of the wobble rises and falls in one second"></svg>
+<div class="ends"><span>one second of the wobble</span></div>
+</div>
+</div>
+</div></section>
+
+<style>#sing{background:var(--deep)}#lad{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,1vw,10px);align-items:end;height:260px;margin:8px 0}#lad button{padding:0;border:0;border-radius:6px 6px 0 0;min-height:44px;background:#8d3a4c;color:var(--ivory);align-self:end;display:flex;align-items:end;justify-content:center;padding-bottom:10px;transition:height .15s}#lad .f{background:var(--ivory);color:#2a0610}#lad .on{background:var(--brass);color:#2a0610}</style>
+<section id="sing"><div>
+<h2>One voice, two notes</h2>
+<p>Every voice carries a ladder of higher tones, normally blurred together. An overtone singer shapes her mouth until one of them rings out by itself, like a whistle above the low note. Here the low note stays put, though the best singers can move both. You are the mouth.</p>
+<div class="row"><button class="go" id="drone">Start the voice</button><button id="tune">Let it sing something</button></div>
+<div id="lad" role="group" aria-label="Harmonics 1 to 12. Rung 1 is the low note. Choose 3 to 12 to bring one out"></div>
+<p id="lsay" role="status" style="min-height:3.1em"></p>
+<p>This voice is a synthesizer doing the same trick. A real singer is far better at it.</p>
+</div></section>
+
+<section><div class="two">
+<div><h2>So who is right?</h2></div>
+<div><p>Pure chords are only pure in the keys you tune for. A modern piano makes every fifth about 2 hundredths of a semitone narrow, which almost nobody notices, and every major third about 14 wide, which almost everybody has got used to.</p><p>Neither one is a mistake. Twelve fifths can never equal seven octaves, and three pure thirds fall short of one octave too. A keyboard has to put those differences somewhere. Singers and violinists get off easier, because they can adjust as they go.</p></div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),C=261.6256,L2=Math.log2,NS='http://www.w3.org/2000/svg';
+let ac,out,wave,timers=[],live=[],chord=null,voice=null;
+function on(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.55;const k=ac.createDynamicsCompressor();out.connect(k);k.connect(ac.destination);
+    const n=14,re=new Float32Array(n),im=new Float32Array(n);for(let i=1;i<n;i++)im[i]=1/Math.pow(i,1.1);wave=ac.createPeriodicWave(re,im)}
+  if(ac.state==='suspended')ac.resume();
+}
+const isRich=()=>$('rich').getAttribute('aria-pressed')==='true';
+function tone(f,t,d,v=.22,rich=true){const o=ac.createOscillator(),g=ac.createGain();if(rich)o.setPeriodicWave(wave);o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d-.12);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02);live.push(o)}
+function hush(){timers.forEach(clearTimeout);timers=[];live.forEach(o=>{try{o.stop()}catch(e){}});live=[];
+  if(chord){chord.g.gain.setTargetAtTime(0,ac.currentTime,.04);const c=chord;setTimeout(()=>{c.a.stop();c.b.stop()},300);chord=null}
+  if(voice){voice.g.gain.setTargetAtTime(0,ac.currentTime,.05);const v=voice;setTimeout(()=>v.o.stop(),400);voice=null}
+  $('hold').textContent='Hold the chord';$('drone').textContent='Start the voice';light(-1)}
+const later=(f,s)=>timers.push(setTimeout(f,s*1000));
+
+/* the ring: angle = place inside the octave, to scale */
+const P=[...Array(13)].map((_,i)=>{const x=i*L2(1.5);return x-Math.floor(x)}),N=['C','G','D','A','E','B','F♯','C♯','G♯','D♯','A♯','F','C again'];
+const xy=(p,r)=>{const a=p*2*Math.PI-Math.PI/2;return[270+r*Math.cos(a),270+r*Math.sin(a)]},R=205;
+{const [ax,ay]=xy(0,R),[bx,by]=xy(P[12],R);let s=`<circle cx="270" cy="270" r="${R}" fill="#3a0815"/><path d="M270 270L${ax} ${ay}A${R} ${R} 0 0 1 ${bx} ${by}Z" fill="#f0bf5a"/>`;
+ for(let i=0;i<12;i++){const a=xy(P[i],R),b=xy(P[i+1],R);s+=`<line class="st" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fbf7ee" stroke-width="2" opacity=".45"/>`}
+ for(let i=0;i<13;i++){const a=xy(P[i],R),l=xy(i===12?P[12]+.022:i===0?-.012:P[i],R+30);s+=`<circle class="nt" cx="${a[0]}" cy="${a[1]}" r="9" fill="${i===12?'#f0bf5a':'#fbf7ee'}"/><text x="${l[0]}" y="${l[1]+6}" text-anchor="${i===12?'start':'middle'}" font-family="Karla,sans-serif" font-weight="600" font-size="19" fill="${i===12?'#f0bf5a':'#fbf7ee'}">${N[i]}</text>`}
+ $('ring').innerHTML=s}
+function light(k){document.querySelectorAll('.nt').forEach((e,i)=>e.setAttribute('r',i===k?17:9));document.querySelectorAll('.st').forEach((e,i)=>{e.setAttribute('opacity',i<k?1:.45);e.setAttribute('stroke-width',i<k?3.5:2)})}
+function theGap(s0){const t=ac.currentTime+.05+s0,f=C*Math.pow(2,P[12]);
+ later(()=>{light(0);$('say').textContent='The note you started from.'},s0);tone(C,t,1.2);
+ later(()=>{light(12);$('say').textContent='The note you arrived at. It should be the same one.'},s0+1.3);tone(f,t+1.3,1.2);
+ later(()=>{$('say').textContent='Both together. That wobble, about three and a half times a second, is the gap.'},s0+2.6);tone(C,t+2.6,4,.16);tone(f,t+2.6,4,.16);later(()=>light(-1),s0+6.7)}
+$('walk').onclick=()=>{on();hush();const t=ac.currentTime+.05;for(let i=0;i<13;i++){tone(C*Math.pow(2,P[i]),t+i*.5,.48);later(()=>{light(i);$('say').textContent=i?`Step ${i} of 12: ${N[i]}`:'Start: C'},i*.5)}theGap(7.2)};
+$('gap').onclick=()=>{on();hush();theGap(0)};
+$('stop').onclick=()=>{if(ac)hush();$('say').textContent='Stopped.'};
+
+/* the chord */
+let iv=3;const J={3:[5,4],5:[3,2]},SET={3:[['Pure',0],['Modern piano',400-1200*L2(5/4)]],5:[['Pure',0],['Modern piano',700-1200*L2(3/2)],['The wolf',35.68]]};
+const up=()=>C*J[iv][0]/J[iv][1]*Math.pow(2,$('cents').value/1200),beats=()=>Math.abs(J[iv][0]*C-J[iv][1]*up());
+function show(){const c=+$('cents').value,b=beats(),r=isRich();$('cv').textContent=Math.abs(c)<.05?'pure':`${Math.abs(c).toFixed(1)} hundredths of a semitone ${c>0?'sharp':'flat'}`;
+ $('bps').textContent=r?b.toFixed(1):'Almost none';$('bword').textContent=r?(b<.05?'wobbles a second. The sound stands still.':'wobbles a second'):'A plain tone has no overtones to rub together, so the same chord hardly wobbles. The tone makes the difference.';
+ document.querySelectorAll('#presets button').forEach(e=>e.setAttribute('aria-pressed',Math.abs(e.dataset.c-c)<.06));
+ const w=$('env').clientWidth||400,m=r?b:0;let a='',z='';for(let i=0;i<=w;i+=2){const h=8+56*Math.abs(Math.cos(Math.PI*m*i/w));a+=`${i?'L':'M'}${i} ${75-h}`;z=`L${i} ${75+h}`+z}$('env').innerHTML=`<path d="${a}${z}Z" fill="#5b0f22"/>`;
+ if(chord)chord.b.frequency.setTargetAtTime(up(),ac.currentTime,.02)}
+function pre(){$('wolf').hidden=iv!==5;$('presets').innerHTML=SET[iv].map(([n,c])=>`<button data-c="${c.toFixed(1)}">${n}</button>`).join('');$('presets').querySelectorAll('button').forEach(e=>e.onclick=()=>{$('cents').value=e.dataset.c;show()})}
+function start(){on();hush();const g=ac.createGain(),a=ac.createOscillator(),b=ac.createOscillator();if(isRich()){a.setPeriodicWave(wave);b.setPeriodicWave(wave)}a.frequency.value=C;b.frequency.value=up();g.gain.value=0;g.gain.setTargetAtTime(.2,ac.currentTime,.05);a.connect(g);b.connect(g);g.connect(out);a.start();b.start();chord={a,b,g};$('hold').textContent='Let go'}
+$('hold').onclick=()=>chord?hush():start();
+const press=(x,y)=>{$(x).setAttribute('aria-pressed',true);$(y).setAttribute('aria-pressed',false)};
+for(const n of[3,5])$('iv'+n).onclick=()=>{iv=n;press('iv'+n,'iv'+(8-n));$('cents').value=0;pre();show();if(chord)start()};
+for(const[x,y]of[['rich','plain'],['plain','rich']])$(x).onclick=()=>{press(x,y);show();if(chord)start()};
+$('cents').oninput=show;
+
+/* the voice */
+const F0=196;let n=8;const KEY=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function ladder(){$('lad').innerHTML=[...Array(12)].map((_,i)=>{const k=i+1,h=k===1?80:k===n?100:Math.max(20,62-k*3.4);return`<button data-k="${k}" class="${k===1?'f':k===n?'on':''}" style="height:${h}%" ${k<3?'disabled':''} aria-label="Harmonic ${k}" aria-pressed="${k===n}">${k}</button>`}).join('');
+ const m=1200*L2(n),key=Math.round(m/100),off=Math.round(m-key*100);$('lsay').textContent=`Rung ${n} rings at exactly ${n} times the low note: ${KEY[(7+key)%12]}. `+(off===0?'On paper that is exactly the piano key.':Math.abs(off)<3?'It all but matches the piano key.':`The piano key is ${Math.abs(off)} hundredths of a semitone too ${off<0?'high':'low'}.`)}
+function pick(k){n=k;ladder();if(voice)voice.f.forEach(x=>x.frequency.setTargetAtTime(n*F0,ac.currentTime,.035))}
+$('lad').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=+b.dataset.k;pick(k);$('lad').querySelector(`[data-k="${k}"]`).focus({preventScroll:true})};
+function sing(){on();hush();const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter(),lg=ac.createGain(),hg=ac.createGain(),f=[0,1].map(()=>{const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=14;b.frequency.value=n*F0;return b});
+ o.type='sawtooth';o.frequency.value=F0;lp.type='lowpass';lp.frequency.value=330;lg.gain.value=.3;hg.gain.value=2.6;o.connect(lp).connect(lg).connect(g);o.connect(f[0]);f[0].connect(f[1]).connect(hg).connect(g);g.gain.value=0;g.gain.setTargetAtTime(.55,ac.currentTime,.12);g.connect(out);o.start();voice={o,g,f};$('drone').textContent='Stop the voice'}
+$('drone').onclick=()=>voice?hush():sing();
+$('tune').onclick=()=>{pick(8);sing();const M=[[8,1],[9,.5],[10,1],[12,1],[10,.5],[9,1],[8,1],[6,.5],[8,1],[10,.5],[9,1.5],[10,.5],[12,1],[10,.5],[9,.5],[8,2.5]];let t=.8;for(const[k,d]of M){later(()=>pick(k),t);t+=d*.62}later(hush,t)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)hush()});
+pre();$('cents').value=SET[3][1][1].toFixed(1);show();ladder();const ro=new ResizeObserver(show);ro.observe($('env'));
+}
+</script>
+</body>
+</html>
